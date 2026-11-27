@@ -98,15 +98,25 @@
     margin-bottom: 24px;
   }
   .tab-btn {
-    padding: 12px 24px;
+    padding: 12px 16px;
     background: transparent;
     border: none;
     cursor: pointer;
     font-family: inherit;
     font-weight: 500;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text-muted);
     transition: color 0.2s;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    .tab-btn {
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      flex: 1;
+      text-align: center;
+    }
   }
   .tab-btn:hover {
     color: var(--text);
@@ -158,7 +168,24 @@
     outline: none;
     border-color: var(--accent);
   }
-  input[type="text"] { flex: 1 1 160px; }
+  input[type="text"] { flex: 1 1 100px; }
+
+  @media (max-width: 600px) {
+    .input-group {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+    input[type="text"] {
+      grid-column: 1 / -1;
+    }
+    select {
+      grid-column: 1;
+    }
+    .input-group button {
+      grid-column: 2;
+    }
+  }
 
   button {
     font-family: inherit;
@@ -247,6 +274,12 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .selection-grid {
+      grid-template-columns: 1fr;
+    }
   }
   .selection-card {
     padding: 12px;
@@ -337,6 +370,12 @@
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 12px;
     margin-top: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .results-grid {
+      grid-template-columns: 1fr;
+    }
   }
   .team-card {
     border: 1px solid #e5e7eb;
