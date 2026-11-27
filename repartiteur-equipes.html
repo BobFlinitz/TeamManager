@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Gérez l'effectif et préparez vos équipes pour l'entraînement">
+<meta name="theme-color" content="#3b82f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Teams">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%233b82f6' width='180' height='180'/><text x='50%' y='50%' font-size='100' font-weight='bold' text-anchor='middle' dominant-baseline='central' fill='white'>⚽</text></svg>">
+<link rel="manifest" href="manifest.json">
+<title>TeamManager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --surface-hover: #f1f3f5;
+    --text: #1a1a1a;
+    --text-muted: #666666;
+    --accent: #3b82f6;
+    --accent-light: #dbeafe;
+    --radius: 8px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface-hover: #2a2a2a;
+      --text: #f0f0f0;
+      --text-muted: #999999;
+      --accent: #60a5fa;
+      --accent-light: #1e3a8a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface-hover: #2a2a2a;
+    --text: #f0f0f0;
+    --text-muted: #999999;
+    --accent: #60a5fa;
+    --accent-light: #1e3a8a;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .page-wrap-rel { position: relative; }
+  .theme-toggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 1.2rem;
+    padding: 8px 12px;
+    border: none;
+    background: var(--surface);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 20px;
+  }
+
+  header.page-head {
+    margin-bottom: 32px;
+  }
+  header.page-head h1 {
+    font-weight: 700;
+    font-size: 2rem;
+    margin: 0 0 8px;
+  }
+  header.page-head p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .tabs-nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    padding: 12px 24px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    transition: color 0.2s;
+  }
+  .tab-btn:hover {
+    color: var(--text);
+  }
+  .tab-btn.active {
+    color: var(--accent);
+  }
+
+  .tab-content {
+    display: none;
+  }
+  .tab-content.active {
+    display: block;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .card + .card { margin-top: 20px; }
+  .card h2 {
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin: 0 0 4px;
+  }
+  .card .hint {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0 0 20px;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  input[type="text"], input[type="number"], select {
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    border: 1px solid #e5e7eb;
+    background: var(--surface);
+    color: var(--text);
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  input[type="text"] { flex: 1 1 160px; }
+
+  button {
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    border: 1px solid #e5e7eb;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button:hover { background: var(--surface-hover); }
+  button:active { transform: scale(0.98); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  button.primary:hover { filter: brightness(0.9); }
+  button.small {
+    padding: 6px 12px;
+    font-size: 0.9rem;
+  }
+  button.ghost {
+    background: transparent;
+    border: none;
+  }
+  button.danger {
+    color: #dc2626;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  ul.roster {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  ul.roster li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius);
+    background: var(--surface-hover);
+  }
+  ul.roster li .name {
+    flex: 1;
+    font-weight: 500;
+  }
+  ul.roster li select {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+  }
+
+  .empty-note {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .counts {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    border-top: 1px solid #e5e7eb;
+    margin-top: 16px;
+  }
+  .counts strong { color: var(--text); }
+
+  .selection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .selection-card {
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: var(--radius);
+    background: var(--surface-hover);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .selection-card input[type="checkbox"] {
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+  }
+  .selection-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .selection-card-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .selection-card-name {
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .selection-card-level {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .level-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+    background: var(--accent);
+  }
+
+  .teams-config {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .stepper input {
+    width: 50px;
+    text-align: center;
+  }
+  .stepper button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .status-msg {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    min-height: 1.2em;
+    margin: 12px 0;
+  }
+  .status-msg.warn { color: #d97706; }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .team-card {
+    border: 1px solid #e5e7eb;
+    border-radius: var(--radius);
+    background: var(--surface-hover);
+    padding: 16px;
+  }
+  .team-card h3 {
+    font-size: 0.95rem;
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .team-card h3 .avg {
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .team-card ul {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .team-card li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    padding: 6px 8px;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .team-card .meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .section-title {
+    font-weight: 600;
+    font-size: 1rem;
+    margin: 24px 0 16px;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap-rel">
+<button class="theme-toggle ghost" id="themeToggle" type="button" title="Changer le thème">🌓</button>
+<div class="wrap">
+  <header class="page-head">
+    <h1>TeamManager</h1>
+    <p>Manage your team roster and create balanced teams for training</p>
+  </header>
+
+  <div class="tabs-nav">
+    <button class="tab-btn active" data-tab="effectif">📋 Gestion de l'effectif</button>
+    <button class="tab-btn" data-tab="preparation">👥 Préparation d'entraînement</button>
+  </div>
+
+  <!-- TAB 1: GESTION DE L'EFFECTIF -->
+  <div id="effectif" class="tab-content active">
+    <div class="card">
+      <h2>Gestion de l'effectif</h2>
+      <p class="hint">Ajoutez, éditez ou supprimez vos joueurs et leurs niveaux (1 à 3).</p>
+
+      <div class="input-group">
+        <form id="addForm" style="display:flex; gap:8px; flex:1;">
+          <input type="text" id="nameInput" placeholder="Nom du joueur" required autocomplete="off" style="flex:1;">
+          <select id="levelInput">
+            <option value="1">Niveau 1</option>
+            <option value="2" selected>Niveau 2</option>
+            <option value="3">Niveau 3</option>
+          </select>
+          <button type="submit" class="primary">Ajouter</button>
+        </form>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="ghost small" id="clearAllBtn">Vider la liste</button>
+      </div>
+
+      <div id="effectifList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PRÉPARATION D'ENTRAÎNEMENT -->
+  <div id="preparation" class="tab-content">
+    <div class="card">
+      <h2>Préparation d'entraînement</h2>
+      <p class="hint">Sélectionnez les joueurs présents, puis générez les équipes.</p>
+
+      <div class="toolbar">
+        <button type="button" class="ghost small" id="checkAllBtn">Tout cocher</button>
+        <button type="button" class="ghost small" id="uncheckAllBtn">Tout décocher</button>
+      </div>
+
+      <div class="counts" id="counts"></div>
+
+      <div class="section-title">Joueurs présents</div>
+      <div class="selection-grid" id="selectionGrid"></div>
+
+      <div class="section-title" style="margin-top: 32px;">Génération d'équipes</div>
+      <div class="teams-config">
+        <label for="numTeamsInput" style="font-size:0.9rem; color:var(--text-muted);">Nombre d'équipes</label>
+        <span class="stepper">
+          <button type="button" id="decTeams">−</button>
+          <input type="number" id="numTeamsInput" min="1" value="2">
+          <button type="button" id="incTeams">+</button>
+        </span>
+        <button type="button" class="primary" id="generateBtn">Générer les équipes</button>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+      <div class="results-grid" id="resultsGrid"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script type="application/json" id="app-data">{"people": [{"id": "p1", "name": "Mya Aemisegger", "level": 1, "present": true}, {"id": "p2", "name": "Lucas Barbosa", "level": 1, "present": true}, {"id": "p3", "name": "Samy Bouhamdane", "level": 2, "present": true}, {"id": "p4", "name": "Colin Comte", "level": 2, "present": true}, {"id": "p5", "name": "Arthur Cotting", "level": 2, "present": true}, {"id": "p6", "name": "Elia De monte", "level": 2, "present": true}, {"id": "p7", "name": "Sewan Erdem", "level": 1, "present": true}, {"id": "p8", "name": "Paul Fähndrich", "level": 2, "present": true}, {"id": "p9", "name": "Alexander Filciu", "level": 3, "present": true}, {"id": "p10", "name": "Fabricio Gañango", "level": 3, "present": true}, {"id": "p11", "name": "Zeyn Gelso", "level": 1, "present": true}, {"id": "p12", "name": "Damien Gogniat", "level": 1, "present": true}, {"id": "p13", "name": "Mîlan Günes", "level": 2, "present": true}, {"id": "p14", "name": "Joachim Haldemann", "level": 1, "present": true}, {"id": "p15", "name": "Jules Humair", "level": 2, "present": true}, {"id": "p16", "name": "Elio Inguscio", "level": 2, "present": true}, {"id": "p17", "name": "Malo Joliat", "level": 3, "present": true}, {"id": "p18", "name": "Noah Khessouane", "level": 3, "present": true}, {"id": "p19", "name": "Giulian Maitre", "level": 1, "present": true}, {"id": "p20", "name": "Kendji Marzola", "level": 1, "present": true}, {"id": "p21", "name": "Axel Maurer", "level": 1, "present": true}, {"id": "p22", "name": "Matteo Migliano", "level": 2, "present": true}, {"id": "p23", "name": "Arthur Montavon", "level": 2, "present": true}, {"id": "p24", "name": "Elyo Pallotti", "level": 2, "present": true}, {"id": "p25", "name": "Colin Perrin", "level": 1, "present": true}, {"id": "p26", "name": "Lou Pointet", "level": 3, "present": true}, {"id": "p27", "name": "Louis Simon", "level": 2, "present": true}, {"id": "p28", "name": "Marco Steullet", "level": 3, "present": true}, {"id": "p29", "name": "Johan Tendon", "level": 3, "present": true}, {"id": "p30", "name": "Ryan Valina", "level": 2, "present": true}], "numTeams": 2, "teams": null}</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = 'teammanager-v1';
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  function uid(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  var state = null;
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = JSON.parse(saved);
+  } catch (e) {
+    state = null;
+  }
+  if (!state) {
+    try { state = JSON.parse(document.getElementById('app-data').textContent); } catch (e) { state = {}; }
+  }
+  if (!Array.isArray(state.people)) state.people = [];
+  if (!state.numTeams || state.numTeams < 1) state.numTeams = 2;
+  if (!Array.isArray(state.teams)) state.teams = null;
+
+  function persist(){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  var levelLabels = { 1: 'Niveau 1', 2: 'Niveau 2', 3: 'Niveau 3' };
+
+  function sortedPeople(){
+    return state.people.slice().sort(function(a, b){
+      return a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
+    });
+  }
+
+  // TAB 1: EFFECTIF
+  function renderEffectif(){
+    var list = document.getElementById('effectifList');
+    var people = sortedPeople();
+    if (people.length === 0) {
+      list.innerHTML = '<div class="empty-note">Aucun joueur dans la liste. Ajoutez-en un ci-dessus.</div>';
+    } else {
+      list.innerHTML = '<ul class="roster">' + people.map(function(p){
+        return (
+          '<li data-id="' + escapeHtml(p.id) + '">' +
+            '<span class="name">' + escapeHtml(p.name) + '</span>' +
+            '<select class="level-select" aria-label="Changer le niveau">' +
+              [1,2,3].map(function(l){
+                return '<option value="' + l + '"' + (p.level === l ? ' selected' : '') + '>' + levelLabels[l] + '</option>';
+              }).join('') +
+            '</select>' +
+            '<button type="button" class="ghost small danger remove-btn" aria-label="Supprimer">✕</button>' +
+          '</li>'
+        );
+      }).join('') + '</ul>';
+    }
+
+    list.querySelectorAll('.level-select').forEach(function(sel){
+      sel.addEventListener('change', function(){
+        var id = sel.closest('li').getAttribute('data-id');
+        var p = state.people.find(function(x){ return x.id === id; });
+        if (p) { p.level = Number(sel.value); }
+        persist();
+        renderEffectif();
+        renderSelection();
+      });
+    });
+    list.querySelectorAll('.remove-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var id = btn.closest('li').getAttribute('data-id');
+        state.people = state.people.filter(function(x){ return x.id !== id; });
+        persist();
+        renderEffectif();
+        renderSelection();
+        renderCounts();
+      });
+    });
+  }
+
+  // TAB 2: SÉLECTION
+  function renderSelection(){
+    var grid = document.getElementById('selectionGrid');
+    var people = sortedPeople();
+    if (people.length === 0) {
+      grid.innerHTML = '<div class="empty-note">Aucun joueur dans la liste.</div>';
+    } else {
+      grid.innerHTML = people.map(function(p){
+        return (
+          '<div class="selection-card' + (p.present ? ' selected' : '') + '" data-id="' + escapeHtml(p.id) + '">' +
+            '<input type="checkbox" class="present-cb" ' + (p.present ? 'checked' : '') + ' aria-label="Présent">' +
+            '<div class="selection-card-content">' +
+              '<div class="selection-card-name">' + escapeHtml(p.name) + '</div>' +
+              '<div class="selection-card-level">' + levelLabels[p.level] + '</div>' +
+            '</div>' +
+            '<span class="level-badge">' + p.level + '</span>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    grid.querySelectorAll('.selection-card').forEach(function(card){
+      card.addEventListener('click', function(e){
+        if (e.target.tagName !== 'INPUT') {
+          var cb = card.querySelector('.present-cb');
+          cb.checked = !cb.checked;
+          cb.dispatchEvent(new Event('change'));
+        }
+      });
+      card.querySelector('.present-cb').addEventListener('change', function(){
+        var id = card.getAttribute('data-id');
+        var p = state.people.find(function(x){ return x.id === id; });
+        if (p) { p.present = this.checked; }
+        card.classList.toggle('selected', this.checked);
+        renderCounts();
+        persist();
+      });
+    });
+  }
+
+  function renderCounts(){
+    var el = document.getElementById('counts');
+    var total = state.people.length;
+    var present = state.people.filter(function(p){ return p.present; });
+    var byLevel = { 1: 0, 2: 0, 3: 0 };
+    present.forEach(function(p){ byLevel[p.level] = (byLevel[p.level] || 0) + 1; });
+    el.innerHTML =
+      '<span><strong>' + present.length + '</strong> présent' + (present.length > 1 ? 's' : '') + ' / ' + total + '</span>' +
+      ' • Niveau 1: ' + byLevel[1] + ' • Niveau 2: ' + byLevel[2] + ' • Niveau 3: ' + byLevel[3];
+  }
+
+  // ÉQUIPES
+  function setStatus(msg, warn){
+    var el = document.getElementById('statusMsg');
+    el.textContent = msg || '';
+    el.classList.toggle('warn', !!warn);
+  }
+
+  function renderResults(){
+    var grid = document.getElementById('resultsGrid');
+    if (!state.teams) {
+      grid.innerHTML = '';
+      return;
+    }
+    var byId = {};
+    state.people.forEach(function(p){ byId[p.id] = p; });
+    grid.innerHTML = state.teams.map(function(ids, idx){
+      var members = ids.map(function(id){ return byId[id]; }).filter(Boolean);
+      var sum = members.reduce(function(s, p){ return s + p.level; }, 0);
+      var avg = members.length ? (sum / members.length) : 0;
+      var rows = members.slice().sort(function(a, b){ return b.level - a.level; }).map(function(p){
+        return '<li><span>' + escapeHtml(p.name) + '</span><span class="level-badge">' + p.level + '</span></li>';
+      }).join('');
+      return (
+        '<div class="team-card">' +
+          '<h3><span>Équipe ' + (idx + 1) + '</span><span class="avg">' + avg.toFixed(1) + '</span></h3>' +
+          '<ul>' + (rows || '<li style="background:none; color:var(--text-muted);">—</li>') + '</ul>' +
+          '<div class="meta"><span>' + members.length + ' joueur' + (members.length > 1 ? 's' : '') + '</span><span>total ' + sum + '</span></div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function shuffle(arr){
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function generateTeams(){
+    var present = state.people.filter(function(p){ return p.present; });
+    if (present.length === 0) {
+      setStatus('Aucune personne présente : sélectionnez au moins une personne.', true);
+      return;
+    }
+    var numTeamsInput = Number(document.getElementById('numTeamsInput').value) || 1;
+    var numTeams = Math.min(Math.max(1, Math.round(numTeamsInput)), present.length);
+    if (numTeams !== numTeamsInput) {
+      setStatus('Ajusté à ' + numTeams + ' équipe' + (numTeams > 1 ? 's' : '') + ' (max possible avec ' + present.length + ' présent' + (present.length > 1 ? 's' : '') + ').', true);
+    } else {
+      setStatus('');
+    }
+    document.getElementById('numTeamsInput').value = numTeams;
+    state.numTeams = numTeams;
+
+    var byLevel = { 3: [], 2: [], 1: [] };
+    present.forEach(function(p){ byLevel[p.level].push(p); });
+    shuffle(byLevel[3]); shuffle(byLevel[2]); shuffle(byLevel[1]);
+    var sorted = byLevel[3].concat(byLevel[2], byLevel[1]);
+
+    var teams = [];
+    for (var t = 0; t < numTeams; t++) teams.push([]);
+    sorted.forEach(function(p, i){
+      var round = Math.floor(i / numTeams);
+      var pos = i % numTeams;
+      var teamIndex = (round % 2 === 0) ? pos : (numTeams - 1 - pos);
+      teams[teamIndex].push(p.id);
+    });
+
+    state.teams = teams;
+    renderResults();
+    persist();
+  }
+
+  function renderAll(){
+    renderEffectif();
+    renderSelection();
+    renderCounts();
+    renderResults();
+    document.getElementById('numTeamsInput').value = state.numTeams;
+  }
+
+  // EVENTS
+  document.querySelectorAll('.tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var tabName = this.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.tab-content').forEach(function(c){ c.classList.remove('active'); });
+      this.classList.add('active');
+      document.getElementById(tabName).classList.add('active');
+    });
+  });
+
+  document.getElementById('addForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var nameInput = document.getElementById('nameInput');
+    var levelInput = document.getElementById('levelInput');
+    var name = nameInput.value.trim();
+    if (!name) return;
+    state.people.push({ id: uid(), name: name, level: Number(levelInput.value), present: true });
+    nameInput.value = '';
+    nameInput.focus();
+    persist();
+    renderEffectif();
+    renderSelection();
+    renderCounts();
+  });
+
+  document.getElementById('checkAllBtn').addEventListener('click', function(){
+    state.people.forEach(function(p){ p.present = true; });
+    renderSelection();
+    renderCounts();
+    persist();
+  });
+  document.getElementById('uncheckAllBtn').addEventListener('click', function(){
+    state.people.forEach(function(p){ p.present = false; });
+    renderSelection();
+    renderCounts();
+    persist();
+  });
+  document.getElementById('clearAllBtn').addEventListener('click', function(){
+    if (state.people.length && !confirm('Vider toute la liste des joueurs ?')) return;
+    state.people = [];
+    state.teams = null;
+    renderAll();
+    setStatus('');
+    persist();
+  });
+
+  document.getElementById('decTeams').addEventListener('click', function(){
+    var input = document.getElementById('numTeamsInput');
+    input.value = Math.max(1, Number(input.value || 1) - 1);
+  });
+  document.getElementById('incTeams').addEventListener('click', function(){
+    var input = document.getElementById('numTeamsInput');
+    input.value = Number(input.value || 1) + 1;
+  });
+
+  document.getElementById('generateBtn').addEventListener('click', generateTeams);
+
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    var root = document.documentElement;
+    var current = root.getAttribute('data-theme');
+    if (current === 'dark') root.setAttribute('data-theme', 'light');
+    else if (current === 'light') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', 'dark');
+  });
+
+  renderAll();
+})();
+
+// Service Worker Registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(err => {
+    console.log('Service Worker registration failed:', err);
+  });
+}
+</script>
+</body>
+</html>
